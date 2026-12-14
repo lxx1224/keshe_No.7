@@ -90,7 +90,7 @@ def delete(path, token=None):
 
 # ---------------------------------------------------------------- auth
 print("\n== AUTH ==")
-admin_t, admin_u = login_ok("admin login", "admin", "admin123")
+admin_t, admin_u = login_ok("admin login", "admin", "123456")
 m1_t, m1_u = login_ok("merchant1 login", "merchant1", "123456")
 m2_t, m2_u = login_ok("merchant2 login", "merchant2", "123456")
 lx_t, lx_u = login_ok("user01 login", "user01", "123456")
@@ -102,7 +102,7 @@ expect_fail("unknown user rejected", call("POST", "/auth/login", body={"username
 expect_fail("missing password rejected", call("POST", "/auth/login", body={"username": "user01"}))
 expect("password never returned", all(
     (login(u, p)[1] or {}).get("password") is None
-    for u, p in [("admin", "admin123"), ("user01", "123456"), ("merchant1", "123456")]))
+    for u, p in [("admin", "123456"), ("user01", "123456"), ("merchant1", "123456")]))
 
 suffix = str(int(time.time()))[-8:]
 new_user = "stu" + suffix

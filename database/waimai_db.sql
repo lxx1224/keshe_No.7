@@ -295,8 +295,7 @@ DELIMITER ;
 
 -- ============================================================
 -- 初始化数据（系统当前状态的快照）
--- 演示密码：admin / admin123，merchant1~4 / 123456，user01 / 123456
---           user1、user2 / 123456
+-- 演示密码：全部演示账号（admin、merchant1~4、user01、user1、user2）统一为 123456
 -- 密码列兼容旧 SHA-256 摘要（64 位小写十六进制）；首次登录成功后由后端自动升级为 BCrypt
 -- 余额说明：余额已扣除历史订单中以「账户余额」支付的部分
 --           user01(6)：初始 100.00 − 订单1(48.00) = 52.00
@@ -304,7 +303,7 @@ DELIMITER ;
 
 -- 管理员 + 商家账号 + 顾客账号
 INSERT INTO t_user (id, username, password, nickname, phone, role, balance, create_time) VALUES
-(1, 'admin',     '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', '系统管理员', '13800000000', 2, 0,     TIMESTAMP(CURDATE() - INTERVAL 15 DAY, '09:00:00')),
+(1, 'admin',     '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '系统管理员', '13800000000', 2, 0,     TIMESTAMP(CURDATE() - INTERVAL 15 DAY, '09:00:00')),
 (2, 'merchant1', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '张记快餐店', '13811111111', 1, 0,     TIMESTAMP(CURDATE() - INTERVAL 15 DAY, '09:10:00')),
 (3, 'merchant2', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '蜜语奶茶铺', '13822222222', 1, 0,     TIMESTAMP(CURDATE() - INTERVAL 15 DAY, '09:11:00')),
 (4, 'merchant3', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '山西面馆',   '13833333333', 1, 0,     TIMESTAMP(CURDATE() - INTERVAL 15 DAY, '09:12:00')),

@@ -22,7 +22,7 @@
       </el-form>
       <el-divider>演示账号</el-divider>
       <div class="demo-accounts">
-        <el-tag type="warning" effect="plain" @click="fill('admin', 'admin123')">管理员 admin / admin123</el-tag>
+        <el-tag type="warning" effect="plain" @click="fill('admin', '123456')">管理员 admin / 123456</el-tag>
         <el-tag type="success" effect="plain" @click="fill('merchant1', '123456')">商家 merchant1 / 123456</el-tag>
         <el-tag effect="plain" @click="fill('user01', '123456')">顾客 user01 / 123456</el-tag>
       </div>

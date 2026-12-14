@@ -39,7 +39,7 @@ def login(u, p):
     _, b = call("POST", "/auth/login", body={"username": u, "password": p})
     return b["data"]["token"]
 
-admin_t = login("admin", "admin123")
+admin_t = login("admin", "123456")
 m1_t = login("merchant1", "123456")
 lx_t = login("user01", "123456")
 

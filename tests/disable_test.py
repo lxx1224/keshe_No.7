@@ -29,7 +29,7 @@ def login(u, p):
     return call("POST", "/auth/login", body={"username": u, "password": p})
 
 
-admin = login("admin", "admin123")[1]["data"]["token"]
+admin = login("admin", "123456")[1]["data"]["token"]
 m1 = login("merchant1", "123456")[1]["data"]["token"]
 print("disable merchant1 account:", call("PUT", "/admin/merchants/1/account-status", admin, params={"status": 0})[1])
 print("old merchant token on /merchant/stats:", call("GET", "/merchant/stats", m1)[0])
