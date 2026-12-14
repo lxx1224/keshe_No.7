@@ -93,16 +93,16 @@ print("\n== AUTH ==")
 admin_t, admin_u = login_ok("admin login", "admin", "admin123")
 m1_t, m1_u = login_ok("merchant1 login", "merchant1", "123456")
 m2_t, m2_u = login_ok("merchant2 login", "merchant2", "123456")
-lx_t, lx_u = login_ok("lixin login", "lixin", "lixin123")
+lx_t, lx_u = login_ok("user01 login", "user01", "123456")
 u1_t, u1_u = login_ok("user1 login", "user1", "123456")
 u2_t, u2_u = login_ok("user2 login", "user2", "123456")
 
-expect_fail("wrong password rejected", call("POST", "/auth/login", body={"username": "lixin", "password": "bad"}))
+expect_fail("wrong password rejected", call("POST", "/auth/login", body={"username": "user01", "password": "bad"}))
 expect_fail("unknown user rejected", call("POST", "/auth/login", body={"username": "nobody_xyz", "password": "123456"}))
-expect_fail("missing password rejected", call("POST", "/auth/login", body={"username": "lixin"}))
+expect_fail("missing password rejected", call("POST", "/auth/login", body={"username": "user01"}))
 expect("password never returned", all(
     (login(u, p)[1] or {}).get("password") is None
-    for u, p in [("admin", "admin123"), ("lixin", "lixin123"), ("merchant1", "123456")]))
+    for u, p in [("admin", "admin123"), ("user01", "123456"), ("merchant1", "123456")]))
 
 suffix = str(int(time.time()))[-8:]
 new_user = "stu" + suffix
@@ -152,17 +152,17 @@ expect("dish keyword filters", len(res) == 3, [d["name"] for d in res])
 # ---------------------------------------------------------------- profile + address
 print("\n== PROFILE / ADDRESS ==")
 info = expect_ok("user info", get("/user/info", lx_t))
-expect("lixin balance 52", float(info["balance"]) == 52.0, info)
+expect("user01 balance 52", float(info["balance"]) == 52.0, info)
 expect("info password null", info.get("password") is None)
 expect_ok("update profile", put("/user/info", lx_t, {
-    "nickname": "李心测试", "phone": "13901104076", "email": "lx@test.cn"}))
+    "nickname": "张同学测试", "phone": "13900000001", "email": "user01@test.cn"}))
 info = expect_ok("profile persisted", get("/user/info", lx_t))
-expect("nickname updated", info["nickname"] == "李心测试" and info["email"] == "lx@test.cn", info)
+expect("nickname updated", info["nickname"] == "张同学测试" and info["email"] == "user01@test.cn", info)
 expect_ok("restore profile", put("/user/info", lx_t, {
-    "nickname": "李心", "phone": "13901104076", "email": ""}))
+    "nickname": "张同学", "phone": "13900000001", "email": ""}))
 
 addrs = expect_ok("address list", get("/address/list", lx_t))
-expect("lixin has 2 addresses", len(addrs) == 2, len(addrs))
+expect("user01 has 2 addresses", len(addrs) == 2, len(addrs))
 expect_fail("address empty consignee rejected", post("/address", lx_t, {
     "consignee": "", "phone": "13800138000", "detail": "x"}))
 expect_fail("address bad phone rejected", post("/address", lx_t, {
@@ -188,9 +188,9 @@ stu_addr_id = stu_addrs[0]["id"]
 
 # ---------------------------------------------------------------- cart
 print("\n== CART ==")
-cart = expect_ok("lixin cart", get("/cart/list", lx_t))
-expect("lixin 2 merchant groups", len(cart) == 2, len(cart))
-expect("lixin cart total 47", abs(sum(float(g["total"]) for g in cart) - 47.0) < 0.001, cart)
+cart = expect_ok("user01 cart", get("/cart/list", lx_t))
+expect("user01 2 merchant groups", len(cart) == 2, len(cart))
+expect("user01 cart total 47", abs(sum(float(g["total"]) for g in cart) - 47.0) < 0.001, cart)
 expect_ok("student cart empty", get("/cart/list", stu_t))
 expect_ok("add dish x2", post("/cart", stu_t, {"dishId": 3, "quantity": 2}))
 cart = expect_ok("student cart after add", get("/cart/list", stu_t))
@@ -231,8 +231,8 @@ expect("cart empty after clear", cart == [], cart)
 
 # ---------------------------------------------------------------- order lifecycle
 print("\n== ORDER LIFECYCLE ==")
-my_orders = expect_ok("lixin my orders", get("/order/my", lx_t))
-expect("lixin initial 7 orders", len(my_orders) == 7, len(my_orders))
+my_orders = expect_ok("user01 my orders", get("/order/my", lx_t))
+expect("user01 initial 7 orders", len(my_orders) == 7, len(my_orders))
 res = expect_ok("create order merchant1", post("/order", lx_t, {
     "merchantId": 1, "addressId": 1, "remark": "自动化测试", "payMethod": 1}))
 order_id = res["id"]
@@ -261,7 +261,7 @@ expect("status 2", next(x for x in orders if x["id"] == order_id)["status"] == 2
 expect_fail("cannot confirm before delivery", post("/order/%s/confirm" % order_id, lx_t))
 expect_ok("merchant1 deliver", post("/merchant/orders/%s/deliver" % order_id, m1_t))
 expect_fail("wrong user cannot confirm", post("/order/%s/confirm" % order_id, u1_t))
-expect_ok("lixin confirm", post("/order/%s/confirm" % order_id, lx_t))
+expect_ok("user01 confirm", post("/order/%s/confirm" % order_id, lx_t))
 orders = expect_ok("order finished", get("/order/my", lx_t))
 o = next(x for x in orders if x["id"] == order_id)
 expect("status 4 and finishTime", o["status"] == 4 and o.get("finishTime") is not None, o)
@@ -308,7 +308,7 @@ expect_ok("merchant2 accept order", post("/merchant/orders/%s/accept" % oid4, m2
 expect_fail("cannot cancel making order", post("/order/%s/cancel" % oid4, lx_t))
 # cleanup: finish it so data is coherent
 expect_ok("merchant2 deliver order", post("/merchant/orders/%s/deliver" % oid4, m2_t))
-expect_ok("lixin confirm order", post("/order/%s/confirm" % oid4, lx_t))
+expect_ok("user01 confirm order", post("/order/%s/confirm" % oid4, lx_t))
 
 # insufficient balance -> transaction rollback
 expect_ok("user2 add expensive dish", post("/cart", u2_t, {"dishId": 12, "quantity": 3}))
@@ -336,8 +336,8 @@ expect_ok("admin close merchant3", put("/admin/merchants/3/status", admin_t, par
 expect_fail("create order for closed merchant", post("/order", lx_t, {
     "merchantId": 3, "addressId": 1, "payMethod": 2}))
 expect_ok("admin reopen merchant3", put("/admin/merchants/3/status", admin_t, params={"status": 1}))
-# clean lixin cart leftovers
-expect_ok("clear lixin cart leftovers", delete("/cart/clear", lx_t))
+# clean user01 cart leftovers
+expect_ok("clear user01 cart leftovers", delete("/cart/clear", lx_t))
 
 # sales counter is incremented at order creation and rolled back on cancel
 before_dishes = expect_ok("merchant1 dishes before cancel-sales test", get("/home/merchants/1/dishes"))
@@ -483,8 +483,8 @@ expect_fail("admin orders bad status type", get("/admin/orders", admin_t, params
 
 page = expect_ok("admin users page", get("/admin/users", admin_t, params={"page": 1, "size": 50}))
 expect("admin user list hides passwords", all(u.get("password") is None for u in page["records"]))
-res = expect_ok("admin user search", get("/admin/users", admin_t, params={"keyword": "李心", "size": 50}))
-expect("user search finds lixin", any(u["username"] == "lixin" for u in res["records"]), res)
+res = expect_ok("admin user search", get("/admin/users", admin_t, params={"keyword": "张同学", "size": 50}))
+expect("user search finds user01", any(u["username"] == "user01" for u in res["records"]), res)
 res = expect_ok("admin user role filter", get("/admin/users", admin_t, params={"role": 0, "size": 50}))
 expect("role filter customers only", all(u["role"] == 0 for u in res["records"]))
 expect_fail("admin cannot disable admin", put("/admin/users/1/status", admin_t, params={"status": 0}))

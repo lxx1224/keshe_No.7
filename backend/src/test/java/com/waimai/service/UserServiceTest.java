@@ -70,7 +70,7 @@ class UserServiceTest {
 
         when(userMapper.selectCount(any())).thenReturn(1L);
         BusinessException ex = assertThrows(BusinessException.class,
-                () -> userService.register("lixin", "123456", "重名", "13900000001"));
+                () -> userService.register("user01", "123456", "重名", "13900000001"));
         assertEquals("用户名已存在", ex.getMessage());
         verify(userMapper, never()).insert(any());
     }
@@ -79,15 +79,15 @@ class UserServiceTest {
     void loginUpgradesLegacySha256ToBcryptAndHidesPassword() {
         User legacy = new User();
         legacy.setId(6L);
-        legacy.setUsername("lixin");
-        legacy.setPassword(DigestUtil.sha256Hex("lixin123"));
+        legacy.setUsername("user01");
+        legacy.setPassword(DigestUtil.sha256Hex("123456"));
         legacy.setRole(0);
         legacy.setStatus(1);
 
         when(userMapper.selectOne(any())).thenReturn(legacy);
         when(jwtUtils.createToken(6L, 0)).thenReturn("mock-jwt-token");
 
-        Map<String, Object> res = userService.login("lixin", "lixin123");
+        Map<String, Object> res = userService.login("user01", "123456");
 
         assertEquals("mock-jwt-token", res.get("token"));
         assertNull(((User) res.get("user")).getPassword(), "响应中严禁泄露密码哈希");
@@ -118,9 +118,9 @@ class UserServiceTest {
         when(userMapper.selectById(6L)).thenReturn(u);
 
         assertThrows(BusinessException.class,
-                () -> userService.updateProfile(6L, "李心", "10086", "a@b.com", null));
+                () -> userService.updateProfile(6L, "张同学", "10086", "a@b.com", null));
         assertThrows(BusinessException.class,
-                () -> userService.updateProfile(6L, "李心", "13901104076", "bad-email", null));
+                () -> userService.updateProfile(6L, "张同学", "13900000001", "bad-email", null));
         assertThrows(BusinessException.class,
                 () -> userService.changePassword(6L, "wrongold", "new12345"));
 

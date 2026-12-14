@@ -66,8 +66,8 @@ class OrderServiceTest {
         Address a = new Address();
         a.setId(id);
         a.setUserId(userId);
-        a.setConsignee("李心");
-        a.setPhone("13901104076");
+        a.setConsignee("张同学");
+        a.setPhone("13900000001");
         a.setDetail("河北大学五四路校区");
         return a;
     }
@@ -103,7 +103,7 @@ class OrderServiceTest {
 
         assertEquals(new BigDecimal("37.00"), order.getTotalAmount());
         assertEquals(Order.STATUS_UNPAID, order.getStatus());
-        assertEquals("李心", order.getConsignee());
+        assertEquals("张同学", order.getConsignee());
         verify(orderItemMapper, times(1)).insert(any(OrderItem.class));
         verify(orderStatusLogMapper, times(1)).insert(any(OrderStatusLog.class));
         verify(cartMapper, times(1)).delete(any());

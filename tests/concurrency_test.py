@@ -6,8 +6,8 @@ import urllib.error
 import urllib.request
 
 BASE = os.environ.get("API_BASE", "http://127.0.0.1:8080/api")
-USER = "lixin"
-PWD = "lixin123"
+USER = "user01"
+PWD = "123456"
 
 
 def call(method, path, token=None, body=None):

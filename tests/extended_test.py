@@ -41,7 +41,7 @@ def login(u, p):
 
 admin_t = login("admin", "admin123")
 m1_t = login("merchant1", "123456")
-lx_t = login("lixin", "lixin123")
+lx_t = login("user01", "123456")
 
 # 1. Seeded 62 order status logs exist on historical orders
 st, b = call("GET", "/admin/orders/1/logs", admin_t)
@@ -70,10 +70,10 @@ expect("merchant stats invalid month rejected", st == 200 and b["code"] == 400, 
 st, b = call("POST", "/auth/register", body={"username": "badphone99", "password": "password1", "phone": "12345"})
 expect("register rejects invalid phone", st == 200 and b["code"] == 400, b)
 
-st, b = call("PUT", "/user/info", lx_t, body={"nickname": "李心", "phone": "not-a-phone", "email": ""})
+st, b = call("PUT", "/user/info", lx_t, body={"nickname": "张同学", "phone": "not-a-phone", "email": ""})
 expect("profile rejects invalid phone", st == 200 and b["code"] == 400, b)
 
-st, b = call("PUT", "/user/info", lx_t, body={"nickname": "李心", "phone": "13901104076", "email": "invalid-email"})
+st, b = call("PUT", "/user/info", lx_t, body={"nickname": "张同学", "phone": "13900000001", "email": "invalid-email"})
 expect("profile rejects invalid email", st == 200 and b["code"] == 400, b)
 
 print(f"\nEXTENDED_SUMMARY PASSED={passed} FAILED={failed}")

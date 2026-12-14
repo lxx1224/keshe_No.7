@@ -295,11 +295,11 @@ DELIMITER ;
 
 -- ============================================================
 -- 初始化数据（系统当前状态的快照）
--- 演示密码：admin / admin123，merchant1~4 / 123456，lixin / lixin123
+-- 演示密码：admin / admin123，merchant1~4 / 123456，user01 / 123456
 --           user1、user2 / 123456
 -- 密码列兼容旧 SHA-256 摘要（64 位小写十六进制）；首次登录成功后由后端自动升级为 BCrypt
 -- 余额说明：余额已扣除历史订单中以「账户余额」支付的部分
---           李心(6)：初始 100.00 − 订单1(48.00) = 52.00
+--           user01(6)：初始 100.00 − 订单1(48.00) = 52.00
 -- ============================================================
 
 -- 管理员 + 商家账号 + 顾客账号
@@ -309,7 +309,7 @@ INSERT INTO t_user (id, username, password, nickname, phone, role, balance, crea
 (3, 'merchant2', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '蜜语奶茶铺', '13822222222', 1, 0,     TIMESTAMP(CURDATE() - INTERVAL 15 DAY, '09:11:00')),
 (4, 'merchant3', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '山西面馆',   '13833333333', 1, 0,     TIMESTAMP(CURDATE() - INTERVAL 15 DAY, '09:12:00')),
 (5, 'merchant4', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '深夜烧烤吧', '13844444444', 1, 0,     TIMESTAMP(CURDATE() - INTERVAL 15 DAY, '09:13:00')),
-(6, 'lixin',     '4089139deea56956598e894fa399a74724db9ba5bec9cdebfdb52eab4f3a09ef', '李心',      '13901104076', 0, 52.00, TIMESTAMP(CURDATE() - INTERVAL 15 DAY, '10:00:00')),
+(6, 'user01',    '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '张同学',    '13900000001', 0, 52.00, TIMESTAMP(CURDATE() - INTERVAL 15 DAY, '10:00:00')),
 (7, 'user1',     '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '王小明',    '13911111111', 0, 50.00, TIMESTAMP(CURDATE() - INTERVAL 15 DAY, '10:05:00')),
 (8, 'user2',     '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '赵小红',    '13922222222', 0, 30.00, TIMESTAMP(CURDATE() - INTERVAL 15 DAY, '10:08:00'));
 
@@ -361,28 +361,28 @@ INSERT INTO t_dish (id, merchant_id, category_id, name, price, image, descriptio
 (24, 4, 11, '冰镇啤酒(330ml)', 6.00, '/img/dish/24.svg', '配烧烤绝了', 193);
 
 INSERT INTO t_address (id, user_id, consignee, phone, detail, is_default) VALUES
-(1, 6, '李心',   '13901104076', '河北大学五四路校区20号公寓楼518室', 1),
-(2, 6, '李心',   '13901104076', '保定市莲池区五四东路96号院3单元502', 0),
+(1, 6, '张同学', '13900000001', '河北大学五四路校区20号公寓楼518室', 1),
+(2, 6, '张同学', '13900000001', '保定市莲池区五四东路96号院3单元502', 0),
 (3, 7, '王小明', '13911111111', '河北大学五四路校区15号公寓楼301室', 1),
 (4, 8, '赵小红', '13922222222', '河北大学五四路校区11号公寓楼1206室', 1);
 
 -- 历史订单演示数据（覆盖全部 6 种订单状态，基于 CURDATE() 相对偏移，任意日期导入均有今日与本月统计）
 -- 金额口径：total_amount = 该订单所有明细 subtotal 之和（与 OrderService.createOrder 一致）
 INSERT INTO t_order (id, order_no, user_id, merchant_id, consignee, consignee_phone, delivery_address, total_amount, status, remark, pay_method, pay_time, finish_time, create_time) VALUES
-(1,  'WM20261120120001', 6, 1, '李心',   '13901104076', '河北大学五四路校区20号公寓楼518室',  48.00, 4, '不要香菜', 1, TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:01:00'), TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:40:00'), TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00')),
-(2,  'WM20261121183001', 6, 2, '李心',   '13901104076', '河北大学五四路校区20号公寓楼518室',  28.00, 4, '少冰',     2, TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '18:31:00'), TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '19:05:00'), TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '18:30:00')),
+(1,  'WM20261120120001', 6, 1, '张同学', '13900000001', '河北大学五四路校区20号公寓楼518室',  48.00, 4, '不要香菜', 1, TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:01:00'), TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:40:00'), TIMESTAMP(CURDATE() - INTERVAL 6 DAY, '12:00:00')),
+(2,  'WM20261121183001', 6, 2, '张同学', '13900000001', '河北大学五四路校区20号公寓楼518室',  28.00, 4, '少冰',     2, TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '18:31:00'), TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '19:05:00'), TIMESTAMP(CURDATE() - INTERVAL 5 DAY, '18:30:00')),
 (3,  'WM20261122190201', 7, 4, '王小明', '13911111111', '河北大学五四路校区15号公寓楼301室',  52.00, 4, '微辣',     2, TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '19:03:00'), TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '19:52:00'), TIMESTAMP(CURDATE() - INTERVAL 4 DAY, '19:02:00')),
 (4,  'WM20261123115501', 8, 3, '赵小红', '13922222222', '河北大学五四路校区11号公寓楼1206室', 24.00, 4, NULL,       3, TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '11:56:00'), TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '12:35:00'), TIMESTAMP(CURDATE() - INTERVAL 3 DAY, '11:55:00')),
-(5,  'WM20261124121501', 6, 1, '李心',   '13901104076', '河北大学五四路校区20号公寓楼518室',  18.00, 4, NULL,       2, TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:16:00'), TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:55:00'), TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:15:00')),
+(5,  'WM20261124121501', 6, 1, '张同学', '13900000001', '河北大学五四路校区20号公寓楼518室',  18.00, 4, NULL,       2, TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:16:00'), TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:55:00'), TIMESTAMP(CURDATE() - INTERVAL 2 DAY, '12:15:00')),
 (6,  'WM20261125190001', 7, 2, '王小明', '13911111111', '河北大学五四路校区15号公寓楼301室',  37.00, 4, '加珍珠',   2, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '19:01:00'), TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '19:40:00'), TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '19:00:00')),
 (7,  'WM20261125201001', 8, 3, '赵小红', '13922222222', '河北大学五四路校区11号公寓楼1206室', 21.00, 4, NULL,       3, TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '20:11:00'), TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '20:48:00'), TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '20:10:00')),
 (8,  'WM20261126093001', 7, 4, '王小明', '13911111111', '河北大学五四路校区15号公寓楼301室',  29.00, 4, '多放孜然', 2, TIMESTAMP(CURDATE(), '09:31:00'), TIMESTAMP(CURDATE(), '10:12:00'), TIMESTAMP(CURDATE(), '09:30:00')),
-(9,  'WM20261126102001', 6, 1, '李心',   '13901104076', '河北大学五四路校区20号公寓楼518室',  20.00, 4, '不要辣',   2, TIMESTAMP(CURDATE(), '10:21:00'), TIMESTAMP(CURDATE(), '10:58:00'), TIMESTAMP(CURDATE(), '10:20:00')),
+(9,  'WM20261126102001', 6, 1, '张同学', '13900000001', '河北大学五四路校区20号公寓楼518室',  20.00, 4, '不要辣',   2, TIMESTAMP(CURDATE(), '10:21:00'), TIMESTAMP(CURDATE(), '10:58:00'), TIMESTAMP(CURDATE(), '10:20:00')),
 (10, 'WM20261126114001', 7, 3, '王小明', '13911111111', '河北大学五四路校区15号公寓楼301室',  23.00, 4, NULL,       2, TIMESTAMP(CURDATE(), '11:41:00'), TIMESTAMP(CURDATE(), '12:20:00'), TIMESTAMP(CURDATE(), '11:40:00')),
-(11, 'WM20261126123001', 6, 3, '李心',   '13901104076', '河北大学五四路校区20号公寓楼518室',  21.00, 0, NULL,    NULL, NULL,                              NULL,                              TIMESTAMP(CURDATE(), '12:30:00')),
-(12, 'WM20261126130501', 6, 1, '李心',   '13901104076', '河北大学五四路校区20号公寓楼518室',  22.00, 1, '打包',     2, TIMESTAMP(CURDATE(), '13:06:00'), NULL,                              TIMESTAMP(CURDATE(), '13:05:00')),
+(11, 'WM20261126123001', 6, 3, '张同学', '13900000001', '河北大学五四路校区20号公寓楼518室',  21.00, 0, NULL,    NULL, NULL,                              NULL,                              TIMESTAMP(CURDATE(), '12:30:00')),
+(12, 'WM20261126130501', 6, 1, '张同学', '13900000001', '河北大学五四路校区20号公寓楼518室',  22.00, 1, '打包',     2, TIMESTAMP(CURDATE(), '13:06:00'), NULL,                              TIMESTAMP(CURDATE(), '13:05:00')),
 (13, 'WM20261126132001', 8, 1, '赵小红', '13922222222', '河北大学五四路校区11号公寓楼1206室', 24.00, 2, NULL,       3, TIMESTAMP(CURDATE(), '13:21:00'), NULL,                              TIMESTAMP(CURDATE(), '13:20:00')),
-(14, 'WM20261126134001', 6, 2, '李心',   '13901104076', '河北大学五四路校区20号公寓楼518室',  27.00, 3, '少糖',     2, TIMESTAMP(CURDATE(), '13:41:00'), NULL,                              TIMESTAMP(CURDATE(), '13:40:00')),
+(14, 'WM20261126134001', 6, 2, '张同学', '13900000001', '河北大学五四路校区20号公寓楼518室',  27.00, 3, '少糖',     2, TIMESTAMP(CURDATE(), '13:41:00'), NULL,                              TIMESTAMP(CURDATE(), '13:40:00')),
 (15, 'WM20261125213001', 7, 4, '王小明', '13911111111', '河北大学五四路校区15号公寓楼301室',  22.00, 5, NULL,       2, NULL,                              NULL,                              TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '21:30:00'));
 
 INSERT INTO t_order_item (order_id, dish_id, dish_name, price, quantity, subtotal) VALUES
@@ -500,7 +500,7 @@ INSERT INTO t_order_status_log (order_id, from_status, to_status, operator_id, o
 (15, NULL, 0, 7, 0, '创建订单',   TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '21:30:00')),
 (15, 0,    5, 7, 0, '用户取消订单', TIMESTAMP(CURDATE() - INTERVAL 1 DAY, '21:35:00'));
 
--- 购物车演示数据（顾客 lixin 的两组待结算商品，余额 52.00 足以支付）
+-- 购物车演示数据（顾客 user01 的两组待结算商品，余额 52.00 足以支付）
 INSERT INTO t_cart (user_id, merchant_id, dish_id, quantity) VALUES
 (6, 1, 1, 1),
 (6, 1, 6, 2),
